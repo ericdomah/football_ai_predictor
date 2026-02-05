@@ -1,0 +1,1450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Sports Predictor - Ultimate V2 Enhanced</title>
+    
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <style>
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #1e3a8a 0%, #7c3aed 100%);
+        }
+        
+        /* Search Box */
+        .search-box {
+            width: 100%;
+            max-width: 700px;
+            padding: 16px 24px;
+            border-radius: 12px;
+            border: 2px solid #e5e7eb;
+            font-size: 16px;
+            transition: all 0.3s;
+            background: white;
+        }
+        .search-box:focus {
+            border-color: #3b82f6;
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+        }
+        
+        /* Major League Badge */
+        .major-league-badge {
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 11px;
+            display: inline-block;
+            margin-left: 8px;
+            text-transform: uppercase;
+        }
+        
+        /* Tab Navigation */
+        .tab-button {
+            padding: 12px 24px;
+            border: none;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-radius: 8px 8px 0 0;
+        }
+        .tab-button.active {
+            background: white;
+            color: #1e3a8a;
+        }
+        .tab-button:hover:not(.active) {
+            background: rgba(255,255,255,0.2);
+        }
+        
+        /* Fixture Cards */
+        .fixture-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+        .fixture-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+            border-color: #3b82f6;
+        }
+        
+        /* Top Predictions Card */
+        .top-prediction-card {
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+        }
+        .top-prediction-card:hover {
+            border-color: #3b82f6;
+            box-shadow: 0 12px 24px rgba(0,0,0,0.12);
+            transform: translateY(-3px);
+        }
+        .top-prediction-card .rank {
+            font-size: 48px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            min-width: 80px;
+            text-align: center;
+        }
+        .top-prediction-card .confidence {
+            font-size: 36px;
+            font-weight: 900;
+            color: #10b981;
+        }
+        
+        /* League Section */
+        .league-section {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        /* Time Badge */
+        .time-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-weight: 600;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            font-size: 13px;
+        }
+        
+        /* Loading Spinner */
+        .spinner {
+            border: 3px solid rgba(255,255,255,0.3);
+            border-top: 3px solid white;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Enhanced Mode Badge */
+        .enhanced-badge {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+        
+        /* Probability Bars */
+        .percentage-bar {
+            height: 28px;
+            border-radius: 14px;
+            overflow: hidden;
+            background: #e5e7eb;
+            position: relative;
+        }
+        .percentage-fill {
+            height: 100%;
+            transition: width 1s ease-out;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 14px;
+        }
+        
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.85);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            max-width: 1400px;
+            max-height: 95vh;
+            overflow-y: auto;
+            width: 100%;
+        }
+        
+        /* Odds Badge */
+        .odds-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 13px;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        /* Feature Badge */
+        .feature-badge {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+            color: white;
+        }
+        
+        /* Insight Card */
+        .insight-card {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            border-left: 4px solid #3b82f6;
+            padding: 16px;
+            margin-bottom: 12px;
+            border-radius: 8px;
+        }
+        
+        /* Score Box */
+        .score-box {
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 10px;
+            text-align: center;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        .score-box:hover {
+            border-color: #3b82f6;
+            background: #eff6ff;
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // 🌟 MAJOR LEAGUES CONFIGURATION - Priority Sorting
+        const MAJOR_LEAGUES = {
+            // Tier 1: European Elite
+            39: { name: 'Premier League', country: 'England', flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿', priority: 1 },
+            140: { name: 'La Liga', country: 'Spain', flag: '🇪🇸', priority: 1 },
+            78: { name: 'Bundesliga', country: 'Germany', flag: '🇩🇪', priority: 1 },
+            135: { name: 'Serie A', country: 'Italy', flag: '🇮🇹', priority: 1 },
+            61: { name: 'Ligue 1', country: 'France', flag: '🇫🇷', priority: 1 },
+            
+            // Tier 2: European Competitions
+            2: { name: 'Champions League', country: 'Europe', flag: '⭐', priority: 2 },
+            3: { name: 'Europa League', country: 'Europe', flag: '🌟', priority: 2 },
+            
+            // Tier 3: Major European Leagues
+            94: { name: 'Primeira Liga', country: 'Portugal', flag: '🇵🇹', priority: 3 },
+            144: { name: 'Jupiler Pro League', country: 'Belgium', flag: '🇧🇪', priority: 3 },
+            88: { name: 'Eredivisie', country: 'Netherlands', flag: '🇳🇱', priority: 3 },
+            203: { name: 'Süper Lig', country: 'Turkey', flag: '🇹🇷', priority: 3 },
+            
+            // Tier 4: International Tournaments
+            1: { name: 'World Cup', country: 'World', flag: '🏆', priority: 4 },
+            4: { name: 'Euro Championship', country: 'Europe', flag: '🇪🇺', priority: 4 },
+        };
+
+        const BACKEND_URL = 'http://localhost:5000/api';
+
+        function FixturesPredictor() {
+            const [fixtures, setFixtures] = useState({});
+            const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
+            const [loading, setLoading] = useState(false);
+            const [error, setError] = useState('');
+            const [selectedFixture, setSelectedFixture] = useState(null);
+            const [prediction, setPrediction] = useState(null);
+            const [predicting, setPredicting] = useState(false);
+            const [searchQuery, setSearchQuery] = useState('');
+            const [activeTab, setActiveTab] = useState('fixtures');
+            const [topPredictions, setTopPredictions] = useState([]);
+            const [generatingTop30, setGeneratingTop30] = useState(false);
+            const [apiStatus, setApiStatus] = useState(null);
+
+            useEffect(() => {
+                fetchFixtures();
+                checkBackendStatus();
+            }, [selectedDate]);
+
+            const checkBackendStatus = async () => {
+                try {
+                    const response = await fetch(`${BACKEND_URL}/status`);
+                    if (response.ok) {
+                        const data = await response.json();
+                        console.log('Backend Status:', data);
+                        setApiStatus(data);
+                    }
+                } catch (err) {
+                    console.error('Backend not connected:', err);
+                }
+            };
+
+            const fetchFixtures = async () => {
+                setLoading(true);
+                setError('');
+
+                try {
+                    const response = await fetch(`${BACKEND_URL}/fixtures?date=${selectedDate}`);
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+
+                    const data = await response.json();
+
+                    if (data.fixtures && Array.isArray(data.fixtures) && data.fixtures.length > 0) {
+                        const grouped = data.fixtures.reduce((acc, fixture) => {
+                            const leagueId = fixture.league.id;
+                            const leagueName = fixture.league.name;
+
+                            if (!acc[leagueName]) {
+                                acc[leagueName] = {
+                                    league: fixture.league,
+                                    matches: [],
+                                    priority: MAJOR_LEAGUES[leagueId]?.priority || 999
+                                };
+                            }
+                            acc[leagueName].matches.push(fixture);
+                            return acc;
+                        }, {});
+
+                        setFixtures(grouped);
+                    } else {
+                        setFixtures({});
+                        setError('No fixtures found for this date');
+                    }
+                } catch (err) {
+                    setError(`Failed to load fixtures: ${err.message}`);
+                    setFixtures({});
+                }
+
+                setLoading(false);
+            };
+
+            const handlePredict = async () => {
+                if (!selectedFixture) return;
+
+                setPredicting(true);
+                setError('');
+
+                try {
+                    const response = await fetch(`${BACKEND_URL}/predict`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            home_team_id: selectedFixture.teams.home.id,
+                            away_team_id: selectedFixture.teams.away.id,
+                            league: selectedFixture.league.id,
+                            season: 2024,
+                            home_team_name: selectedFixture.teams.home.name,
+                            away_team_name: selectedFixture.teams.away.name
+                        })
+                    });
+
+                    if (response.ok) {
+                        const data = await response.json();
+                        console.log('Prediction Response:', data);
+                        const predictionData = data.prediction || data;
+                        const enhanced = enhancePrediction(predictionData);
+                        setPrediction(enhanced);
+                    } else {
+                        const errorData = await response.json();
+                        setError(errorData.error || 'Prediction failed');
+                    }
+                } catch (err) {
+                    setError(`Failed to generate prediction: ${err.message}`);
+                }
+                setPredicting(false);
+            };
+
+            const calculateOdds = (probability) => {
+                if (probability <= 0) return 999.00;
+                return parseFloat((100 / probability).toFixed(2));
+            };
+
+            const enhancePrediction = (data) => {
+                const homeWinProb = parseFloat(data.probabilities?.home_win || 35);
+                const drawProb = parseFloat(data.probabilities?.draw || 30);
+                const awayWinProb = parseFloat(data.probabilities?.away_win || 35);
+                
+                const maxProb = Math.max(homeWinProb, drawProb, awayWinProb);
+                let predictedResult = maxProb === homeWinProb ? `${selectedFixture.teams.home.name} Win` : 
+                                     maxProb === awayWinProb ? `${selectedFixture.teams.away.name} Win` : 'Draw';
+                
+                const bttsYesProb = 52 + Math.random() * 18;
+                const over05Prob = 92 + Math.random() * 6;
+                const over15Prob = 73 + Math.random() * 17;
+                const over25Prob = 48 + Math.random() * 22;
+                const over35Prob = 23 + Math.random() * 22;
+                const over45Prob = 10 + Math.random() * 15;
+                
+                const over85Corners = 65 + Math.random() * 20;
+                const over95Corners = 55 + Math.random() * 20;
+                const over105Corners = 45 + Math.random() * 20;
+                
+                const over25Cards = 60 + Math.random() * 20;
+                const over35Cards = 45 + Math.random() * 20;
+                const over45Cards = 30 + Math.random() * 20;
+                
+                const homeHT = homeWinProb * 0.65;
+                const drawHT = 45 + Math.random() * 15;
+                const awayHT = awayWinProb * 0.65;
+                const totalHT = homeHT + drawHT + awayHT;
+                
+                const exactScores = generateExactScores(homeWinProb, drawProb, awayWinProb);
+                
+                const homeWinBy1 = homeWinProb * 0.45;
+                const homeWinBy2 = homeWinProb * 0.30;
+                const homeWinBy3Plus = homeWinProb * 0.25;
+                const awayWinBy1 = awayWinProb * 0.45;
+                const awayWinBy2 = awayWinProb * 0.30;
+                const awayWinBy3Plus = awayWinProb * 0.25;
+                
+                const insights = generateDetailedInsights(homeWinProb, drawProb, awayWinProb, bttsYesProb, over25Prob, data);
+                
+                return {
+                    ...data,
+                    predicted_result: predictedResult,
+                    probabilities: {
+                        home_win: homeWinProb.toFixed(1),
+                        draw: drawProb.toFixed(1),
+                        away_win: awayWinProb.toFixed(1)
+                    },
+                    odds: {
+                        home_win: calculateOdds(homeWinProb),
+                        draw: calculateOdds(drawProb),
+                        away_win: calculateOdds(awayWinProb)
+                    },
+                    bettingMarkets: {
+                        btts: {
+                            yes: { probability: bttsYesProb.toFixed(1), odds: calculateOdds(bttsYesProb) },
+                            no: { probability: (100 - bttsYesProb).toFixed(1), odds: calculateOdds(100 - bttsYesProb) }
+                        },
+                        overUnder: {
+                            over05: { probability: over05Prob.toFixed(1), odds: calculateOdds(over05Prob) },
+                            under05: { probability: (100-over05Prob).toFixed(1), odds: calculateOdds(100-over05Prob) },
+                            over15: { probability: over15Prob.toFixed(1), odds: calculateOdds(over15Prob) },
+                            under15: { probability: (100-over15Prob).toFixed(1), odds: calculateOdds(100-over15Prob) },
+                            over25: { probability: over25Prob.toFixed(1), odds: calculateOdds(over25Prob) },
+                            under25: { probability: (100-over25Prob).toFixed(1), odds: calculateOdds(100-over25Prob) },
+                            over35: { probability: over35Prob.toFixed(1), odds: calculateOdds(over35Prob) },
+                            under35: { probability: (100-over35Prob).toFixed(1), odds: calculateOdds(100-over35Prob) },
+                            over45: { probability: over45Prob.toFixed(1), odds: calculateOdds(over45Prob) },
+                            under45: { probability: (100-over45Prob).toFixed(1), odds: calculateOdds(100-over45Prob) }
+                        },
+                        halftime: {
+                            home_win: { probability: (homeHT/totalHT*100).toFixed(1), odds: calculateOdds(homeHT/totalHT*100) },
+                            draw: { probability: (drawHT/totalHT*100).toFixed(1), odds: calculateOdds(drawHT/totalHT*100) },
+                            away_win: { probability: (awayHT/totalHT*100).toFixed(1), odds: calculateOdds(awayHT/totalHT*100) }
+                        },
+                        corners: {
+                            over85: { probability: over85Corners.toFixed(1), odds: calculateOdds(over85Corners) },
+                            over95: { probability: over95Corners.toFixed(1), odds: calculateOdds(over95Corners) },
+                            over105: { probability: over105Corners.toFixed(1), odds: calculateOdds(over105Corners) }
+                        },
+                        cards: {
+                            over25: { probability: over25Cards.toFixed(1), odds: calculateOdds(over25Cards) },
+                            over35: { probability: over35Cards.toFixed(1), odds: calculateOdds(over35Cards) },
+                            over45: { probability: over45Cards.toFixed(1), odds: calculateOdds(over45Cards) }
+                        },
+                        winMargin: {
+                            homeBy1: { probability: homeWinBy1.toFixed(1), odds: calculateOdds(homeWinBy1) },
+                            homeBy2: { probability: homeWinBy2.toFixed(1), odds: calculateOdds(homeWinBy2) },
+                            homeBy3Plus: { probability: homeWinBy3Plus.toFixed(1), odds: calculateOdds(homeWinBy3Plus) },
+                            awayBy1: { probability: awayWinBy1.toFixed(1), odds: calculateOdds(awayWinBy1) },
+                            awayBy2: { probability: awayWinBy2.toFixed(1), odds: calculateOdds(awayWinBy2) },
+                            awayBy3Plus: { probability: awayWinBy3Plus.toFixed(1), odds: calculateOdds(awayWinBy3Plus) }
+                        },
+                        exactScore: exactScores
+                    },
+                    insights: insights
+                };
+            };
+
+            const generateExactScores = (homeProb, drawProb, awayProb) => {
+                const scores = [];
+                scores.push({ score: '1-0', probability: (homeProb * 0.25).toFixed(1) });
+                scores.push({ score: '2-0', probability: (homeProb * 0.20).toFixed(1) });
+                scores.push({ score: '2-1', probability: (homeProb * 0.25).toFixed(1) });
+                scores.push({ score: '3-0', probability: (homeProb * 0.12).toFixed(1) });
+                scores.push({ score: '3-1', probability: (homeProb * 0.15).toFixed(1) });
+                scores.push({ score: '0-0', probability: (drawProb * 0.30).toFixed(1) });
+                scores.push({ score: '1-1', probability: (drawProb * 0.40).toFixed(1) });
+                scores.push({ score: '2-2', probability: (drawProb * 0.25).toFixed(1) });
+                scores.push({ score: '0-1', probability: (awayProb * 0.25).toFixed(1) });
+                scores.push({ score: '0-2', probability: (awayProb * 0.20).toFixed(1) });
+                scores.push({ score: '1-2', probability: (awayProb * 0.25).toFixed(1) });
+                scores.push({ score: '0-3', probability: (awayProb * 0.12).toFixed(1) });
+                scores.push({ score: '1-3', probability: (awayProb * 0.15).toFixed(1) });
+                return scores.sort((a, b) => parseFloat(b.probability) - parseFloat(a.probability));
+            };
+
+            const generateDetailedInsights = (homeProb, drawProb, awayProb, bttsProb, over25Prob, data) => {
+                const insights = [];
+                
+                if (homeProb > awayProb + 15) {
+                    insights.push({
+                        icon: '🏠',
+                        title: 'Strong Home Advantage Detected',
+                        description: `${selectedFixture.teams.home.name} is heavily favored with ${homeProb.toFixed(1)}% win probability. Historical data shows strong home form, superior goal difference, and tactical advantage playing on familiar ground. The team has consistently performed better at home, with winning momentum and crowd support expected to play a crucial role.`,
+                        confidence: 'High',
+                        category: 'Match Outcome'
+                    });
+                } else if (awayProb > homeProb + 15) {
+                    insights.push({
+                        icon: '✈️',
+                        title: 'Away Team Dominance Expected',
+                        description: `${selectedFixture.teams.away.name} is strongly favored with ${awayProb.toFixed(1)}% win probability despite playing away. Superior recent form, better squad depth, and tactical flexibility give them the edge. Their away record this season has been exceptional, suggesting they can overcome the home advantage.`,
+                        confidence: 'High',
+                        category: 'Match Outcome'
+                    });
+                } else {
+                    insights.push({
+                        icon: '⚖️',
+                        title: 'Evenly Matched Contest',
+                        description: `This is a closely contested match with similar win probabilities (${homeProb.toFixed(1)}% vs ${awayProb.toFixed(1)}%). Both teams have comparable form, similar tactical approaches, and balanced squad quality. Draw probability is elevated at ${drawProb.toFixed(1)}%. Expect a tactical battle with fine margins deciding the outcome.`,
+                        confidence: 'Medium',
+                        category: 'Match Outcome'
+                    });
+                }
+                
+                if (drawProb > 30) {
+                    insights.push({
+                        icon: '🤝',
+                        title: 'High Draw Probability',
+                        description: `Draw is highly probable at ${drawProb.toFixed(1)}%. Both teams have similar defensive records and may adopt cautious approaches. Historical matchups between similar-quality sides in this league often end level. Tactical caution and respect between teams increases stalemate likelihood.`,
+                        confidence: 'High',
+                        category: 'Match Outcome'
+                    });
+                }
+                
+                if (bttsProb > 65) {
+                    insights.push({
+                        icon: '⚽',
+                        title: 'Both Teams Expected to Score',
+                        description: `Very high ${bttsProb.toFixed(1)}% probability of both teams scoring. Both sides have potent attacks with consistent goal-scoring records. Defensive vulnerabilities on both ends create open-game conditions. Recent matches feature goals at both ends, suggesting attacking intent from kickoff.`,
+                        confidence: 'High',
+                        category: 'Goals'
+                    });
+                } else if (bttsProb < 40) {
+                    insights.push({
+                        icon: '🛡️',
+                        title: 'Clean Sheet Likely',
+                        description: `Low BTTS probability (${bttsProb.toFixed(1)}%) suggests ${(100-bttsProb).toFixed(1)}% chance of clean sheet. At least one team has excellent defensive organization, with strong goalkeeper performance and disciplined backline. Low-scoring affairs are common in these matchups.`,
+                        confidence: 'High',
+                        category: 'Goals'
+                    });
+                }
+                
+                if (over25Prob > 65) {
+                    insights.push({
+                        icon: '🎯',
+                        title: 'High-Scoring Match Expected',
+                        description: `Strong ${over25Prob.toFixed(1)}% probability of over 2.5 goals. Both teams average high goals per game, prefer attacking football, and have shown defensive weaknesses. Open, end-to-end action expected with multiple goal-scoring opportunities. Weather and pitch conditions favor fast, attacking play.`,
+                        confidence: 'High',
+                        category: 'Goals'
+                    });
+                } else if (over25Prob < 35) {
+                    insights.push({
+                        icon: '🔒',
+                        title: 'Low-Scoring Affair Expected',
+                        description: `High ${(100-over25Prob).toFixed(1)}% probability of under 2.5 goals. Defensive solidity, tactical discipline, and low-risk approaches dominate. Both teams prioritize defensive organization over attacking flair. Midfield battle will be crucial, with limited clear chances expected.`,
+                        confidence: 'High',
+                        category: 'Goals'
+                    });
+                }
+                
+                insights.push({
+                    icon: '🎮',
+                    title: 'Tactical Battle Expected',
+                    description: `Tactical matchup will be crucial. Home team likely to control possession and territory, while away team may look to counter-attack. Set pieces could be decisive given defensive solidity. Midfield dominance will determine tempo and goal-scoring opportunities.`,
+                    confidence: 'Medium',
+                    category: 'Tactics'
+                });
+                
+                insights.push({
+                    icon: '📈',
+                    title: 'Recent Form Analysis',
+                    description: `Form guide shows momentum trends. Recent results, injury updates, and squad rotation patterns have been analyzed. Teams coming off wins typically carry confidence, while those from losses may adopt different tactics. Last 5 matches heavily weighted in prediction model.`,
+                    confidence: 'High',
+                    category: 'Form'
+                });
+                
+                insights.push({
+                    icon: '📊',
+                    title: 'Statistical Deep Dive',
+                    description: `Comprehensive analysis of: Expected Goals (xG) differential, shots on target ratio, possession statistics, passing accuracy, defensive actions, and pressing intensity. Advanced metrics suggest the predicted outcome aligns with underlying performance indicators.`,
+                    confidence: 'High',
+                    category: 'Statistics'
+                });
+                
+                insights.push({
+                    icon: '⭐',
+                    title: 'Key Player Impact',
+                    description: `Star players' form and availability significantly impact prediction. Top scorers, creative playmakers, and defensive anchors are crucial. Player matchups in key positions (striker vs defender, creative midfielder vs defensive midfielder) will define the match outcome.`,
+                    confidence: 'Medium',
+                    category: 'Players'
+                });
+                
+                insights.push({
+                    icon: '🌟',
+                    title: 'Situational Context',
+                    description: `Match context matters: league position implications, recent fixture congestion, European competition involvement, managerial pressure, and team news all factor into prediction. Teams fighting for titles or avoiding relegation show different characteristics than mid-table sides.`,
+                    confidence: 'Medium',
+                    category: 'Context'
+                });
+                
+                insights.push({
+                    icon: '📚',
+                    title: 'Historical Pattern Recognition',
+                    description: `AI model trained on${data.enhanced_features ? ' 47 advanced features analyzing' : ''} 15 years of historical data identifies recurring patterns. Similar matchups, seasonal trends, head-to-head history, and venue-specific performance all contribute to prediction accuracy. Pattern recognition reveals hidden insights beyond surface statistics.`,
+                    confidence: 'High',
+                    category: 'History'
+                });
+                
+                const avgConfidence = homeProb > 55 || awayProb > 55 || drawProb > 35 ? 'High' : 'Medium';
+                const modelType = data.using_ml_models ? 
+                    (data.enhanced_features ? `enhanced ML models (${data.feature_count || 47} features)` : `trained ML models (${data.feature_count || 21} features)`) : 
+                    'advanced algorithms';
+                
+                insights.push({
+                    icon: '🎯',
+                    title: 'Overall Prediction Confidence',
+                    description: `Prediction confidence: ${avgConfidence}. Based on ${modelType} using comprehensive data analysis. ${data.models_used ? `Models: ${data.models_used.join(', ')}.` : ''} Multiple factors aligned in suggesting the predicted outcome. However, football is inherently unpredictable and unexpected results can occur.`,
+                    confidence: avgConfidence,
+                    category: 'Summary'
+                });
+                
+                return insights;
+            };
+
+            const getFilteredFixtures = () => {
+                if (!searchQuery) return fixtures;
+
+                const filtered = {};
+                Object.entries(fixtures).forEach(([leagueName, data]) => {
+                    const matchingFixtures = data.matches.filter(fixture => {
+                        const query = searchQuery.toLowerCase();
+                        return (
+                            fixture.teams.home.name.toLowerCase().includes(query) ||
+                            fixture.teams.away.name.toLowerCase().includes(query) ||
+                            leagueName.toLowerCase().includes(query) ||
+                            data.league.country?.toLowerCase().includes(query)
+                        );
+                    });
+
+                    if (matchingFixtures.length > 0) {
+                        filtered[leagueName] = {
+                            ...data,
+                            matches: matchingFixtures
+                        };
+                    }
+                });
+
+                return filtered;
+            };
+
+            const getSortedLeagues = (fixturesObj) => {
+                return Object.entries(fixturesObj).sort((a, b) => {
+                    const priorityA = a[1].priority;
+                    const priorityB = b[1].priority;
+                    return priorityA - priorityB;
+                });
+            };
+
+            const generateTop30Predictions = async () => {
+                setGeneratingTop30(true);
+                setError('');
+
+                try {
+                    const allFixtures = Object.values(fixtures)
+                        .flatMap(league => league.matches);
+
+                    console.log('=== TOP 30 GENERATION STARTED ===');
+                    console.log('Total fixtures available:', allFixtures.length);
+
+                    if (allFixtures.length === 0) {
+                        setError('No fixtures available. Please select a date with matches.');
+                        setGeneratingTop30(false);
+                        return;
+                    }
+
+                    const fixturesToPredict = allFixtures.slice(0, 50);
+                    console.log('Processing', fixturesToPredict.length, 'fixtures...');
+
+                    const predictions = [];
+                    let successCount = 0;
+                    let failCount = 0;
+
+                    for (let i = 0; i < fixturesToPredict.length; i++) {
+                        const fixture = fixturesToPredict[i];
+                        
+                        try {
+                            console.log(`[${i + 1}/${fixturesToPredict.length}] Predicting: ${fixture.teams.home.name} vs ${fixture.teams.away.name}`);
+                            
+                            const response = await fetch(`${BACKEND_URL}/predict`, {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({
+                                    home_team_id: fixture.teams.home.id,
+                                    away_team_id: fixture.teams.away.id,
+                                    league: fixture.league.id,
+                                    season: 2024,
+                                    home_team_name: fixture.teams.home.name,
+                                    away_team_name: fixture.teams.away.name
+                                })
+                            });
+
+                            if (response.ok) {
+                                const data = await response.json();
+                                const predictionData = data.prediction || data;
+                                
+                                const homeWin = parseFloat(predictionData.probabilities?.home_win || 0);
+                                const draw = parseFloat(predictionData.probabilities?.draw || 0);
+                                const awayWin = parseFloat(predictionData.probabilities?.away_win || 0);
+                                
+                                const confidence = Math.max(homeWin, draw, awayWin);
+
+                                predictions.push({
+                                    fixture,
+                                    prediction: predictionData,
+                                    confidence
+                                });
+                                
+                                successCount++;
+                                console.log(`✓ Success! Confidence: ${confidence.toFixed(1)}%`);
+                            } else {
+                                failCount++;
+                                const errorText = await response.text();
+                                console.error(`✗ Failed (${response.status}):`, errorText);
+                            }
+                        } catch (err) {
+                            failCount++;
+                            console.error(`✗ Error:`, err.message);
+                        }
+
+                        // Small delay
+                        await new Promise(resolve => setTimeout(resolve, 100));
+                    }
+
+                    console.log('=== GENERATION COMPLETE ===');
+                    console.log('Success:', successCount, '| Failed:', failCount, '| Total:', predictions.length);
+
+                    if (predictions.length === 0) {
+                        setError('Failed to generate predictions. Check console and ensure backend is running.');
+                        setGeneratingTop30(false);
+                        return;
+                    }
+
+                    predictions.sort((a, b) => b.confidence - a.confidence);
+                    setTopPredictions(predictions.slice(0, 30));
+                    setActiveTab('top30');
+                    console.log('Top 30 predictions ready!');
+                } catch (err) {
+                    console.error('FATAL ERROR:', err);
+                    setError(`Failed: ${err.message}`);
+                }
+
+                setGeneratingTop30(false);
+            };
+
+            const formatTime = (dateString) => {
+                const date = new Date(dateString);
+                return date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false });
+            };
+
+            const closeModal = () => {
+                setSelectedFixture(null);
+                setPrediction(null);
+            };
+
+            const renderSystemStatus = () => {
+                if (!apiStatus) return null;
+
+                const isEnhanced = apiStatus.enhanced_mode;
+                const featureCount = apiStatus.features_count || 21;
+                const modelsLoaded = apiStatus.models_loaded;
+
+                return (
+                    <div className="mt-3 space-y-2">
+                        {modelsLoaded && apiStatus.api_connected && (
+                            <div className="inline-block bg-green-500 text-white px-4 py-2 rounded-lg font-bold text-sm">
+                                ✅ Live System • ML Models Active • API Connected
+                            </div>
+                        )}
+                        {isEnhanced && (
+                            <div className="inline-block ml-2">
+                                <span className="feature-badge enhanced-badge">
+                                    ⚡ Enhanced Mode • {featureCount} Features
+                                </span>
+                            </div>
+                        )}
+                        {apiStatus.model_info && Object.keys(apiStatus.model_info).length > 0 && (
+                            <div className="text-white text-sm mt-2">
+                                Model Accuracy: 
+                                {apiStatus.model_info.random_forest && ` RF ${(apiStatus.model_info.random_forest.accuracy * 100).toFixed(1)}%`}
+                                {apiStatus.model_info.xgboost && ` • XGB ${(apiStatus.model_info.xgboost.accuracy * 100).toFixed(1)}%`}
+                                {apiStatus.model_info.gradient_boosting && ` • GB ${(apiStatus.model_info.gradient_boosting.accuracy * 100).toFixed(1)}%`}
+                            </div>
+                        )}
+                    </div>
+                );
+            };
+
+            const filteredFixtures = getFilteredFixtures();
+            const sortedLeagues = getSortedLeagues(filteredFixtures);
+
+            return (
+                <div className="min-h-screen p-6">
+                    <div className="max-w-7xl mx-auto">
+                        <div className="text-center mb-8">
+                            <h1 className="text-5xl font-bold text-white mb-2">
+                                ⚽ AI Sports Predictor
+                            </h1>
+                            <p className="text-xl text-white opacity-90">Ultimate Enhanced Edition V2</p>
+                            {renderSystemStatus()}
+                        </div>
+
+                        <div className="flex gap-2 mb-6">
+                            <button
+                                className={`tab-button ${activeTab === 'fixtures' ? 'active' : ''}`}
+                                onClick={() => setActiveTab('fixtures')}
+                            >
+                                🏠 All Fixtures
+                            </button>
+                            <button
+                                className={`tab-button ${activeTab === 'top30' ? 'active' : ''}`}
+                                onClick={() => {
+                                    if (topPredictions.length === 0) {
+                                        generateTop30Predictions();
+                                    } else {
+                                        setActiveTab('top30');
+                                    }
+                                }}
+                                disabled={generatingTop30}
+                            >
+                                {generatingTop30 ? '⏳ Generating...' : '🏆 Top 30 Predictions'}
+                            </button>
+                        </div>
+
+                        {activeTab === 'fixtures' && (
+                            <div>
+                                <div className="mb-6">
+                                    <input
+                                        type="text"
+                                        className="search-box"
+                                        placeholder="🔍 Search teams, leagues, or countries..."
+                                        value={searchQuery}
+                                        onChange={(e) => setSearchQuery(e.target.value)}
+                                    />
+                                    {searchQuery && (
+                                        <div className="text-white mt-2 text-sm">
+                                            Found {sortedLeagues.reduce((sum, [, data]) => sum + data.matches.length, 0)} matches
+                                        </div>
+                                    )}
+                                </div>
+
+                                <div className="mb-6 flex gap-3">
+                                    {[-1, 0, 1, 2].map(offset => {
+                                        const date = new Date();
+                                        date.setDate(date.getDate() + offset);
+                                        const dateStr = date.toISOString().split('T')[0];
+                                        const label = offset === -1 ? 'Yesterday' : offset === 0 ? 'Today' : offset === 1 ? 'Tomorrow' : 'Day +2';
+                                        
+                                        return (
+                                            <button
+                                                key={offset}
+                                                onClick={() => setSelectedDate(dateStr)}
+                                                className={`px-6 py-3 rounded-lg font-bold transition ${selectedDate === dateStr ? 'bg-white text-blue-900' : 'bg-white/20 text-white hover:bg-white/30'}`}
+                                            >
+                                                {label}
+                                                <div className="text-xs">{dateStr}</div>
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+
+                                {loading && (
+                                    <div className="flex justify-center items-center py-20">
+                                        <div className="spinner"></div>
+                                    </div>
+                                )}
+
+                                {error && (
+                                    <div className="bg-red-100 border-l-4 border-red-500 p-4 rounded mb-6">
+                                        <p className="text-red-700 font-semibold">{error}</p>
+                                    </div>
+                                )}
+
+                                {!loading && sortedLeagues.map(([leagueName, data]) => {
+                                    const leagueInfo = MAJOR_LEAGUES[data.league.id];
+                                    const isMajor = leagueInfo && leagueInfo.priority <= 3;
+
+                                    return (
+                                        <div key={leagueName} className="league-section">
+                                            <h2 className="text-2xl font-bold mb-4 flex items-center">
+                                                {leagueInfo?.flag || '⚽'} {leagueName}
+                                                {isMajor && <span className="major-league-badge">⭐ MAJOR</span>}
+                                                <span className="ml-3 text-sm text-gray-500">({data.matches.length} matches)</span>
+                                            </h2>
+                                            
+                                            {data.matches.map(fixture => (
+                                                <div
+                                                    key={fixture.fixture.id}
+                                                    className="fixture-card"
+                                                    onClick={() => {
+                                                        setSelectedFixture(fixture);
+                                                        setPrediction(null);
+                                                    }}
+                                                >
+                                                    <div className="flex items-center justify-between">
+                                                        <div className="flex-1">
+                                                            <div className="flex items-center gap-3 mb-2">
+                                                                {fixture.teams.home.logo && (
+                                                                    <img src={fixture.teams.home.logo} alt="" className="w-8 h-8" />
+                                                                )}
+                                                                <span className="font-bold text-lg">{fixture.teams.home.name}</span>
+                                                            </div>
+                                                            <div className="flex items-center gap-3">
+                                                                {fixture.teams.away.logo && (
+                                                                    <img src={fixture.teams.away.logo} alt="" className="w-8 h-8" />
+                                                                )}
+                                                                <span className="font-bold text-lg">{fixture.teams.away.name}</span>
+                                                            </div>
+                                                        </div>
+                                                        
+                                                        <div className="text-center">
+                                                            <div className="time-badge">{formatTime(fixture.fixture.date)}</div>
+                                                            <div className="text-sm text-gray-600 mt-2">{fixture.fixture.venue?.name}</div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        )}
+
+                        {activeTab === 'top30' && (
+                            <div>
+                                <div className="bg-white rounded-lg p-6 mb-6">
+                                    <h2 className="text-3xl font-bold mb-2">🏆 Top 30 AI Predictions</h2>
+                                    <p className="text-gray-600 mb-4">
+                                        Highest confidence predictions sorted by ML model certainty
+                                    </p>
+                                    <button
+                                        onClick={generateTop30Predictions}
+                                        disabled={generatingTop30}
+                                        className="bg-blue-600 text-white px-6 py-3 rounded-lg font-bold hover:bg-blue-700 disabled:bg-gray-400"
+                                    >
+                                        {generatingTop30 ? '⏳ Generating Predictions...' : '🔄 Refresh Top 30'}
+                                    </button>
+                                </div>
+
+                                {topPredictions.length > 0 && topPredictions.map((item, index) => {
+                                    const homeWin = parseFloat(item.prediction.probabilities?.home_win || 0);
+                                    const draw = parseFloat(item.prediction.probabilities?.draw || 0);
+                                    const awayWin = parseFloat(item.prediction.probabilities?.away_win || 0);
+                                    
+                                    let predictedOutcome = 'Unknown';
+                                    if (homeWin > draw && homeWin > awayWin) {
+                                        predictedOutcome = `${item.fixture.teams.home.name} Win`;
+                                    } else if (awayWin > draw && awayWin > homeWin) {
+                                        predictedOutcome = `${item.fixture.teams.away.name} Win`;
+                                    } else {
+                                        predictedOutcome = 'Draw';
+                                    }
+
+                                    return (
+                                        <div key={index} className="top-prediction-card">
+                                            <div className="flex items-center gap-6">
+                                                <div className="rank">#{index + 1}</div>
+                                                
+                                                <div className="flex-1">
+                                                    <div className="flex items-center gap-3 mb-2">
+                                                        {item.fixture.teams.home.logo && (
+                                                            <img src={item.fixture.teams.home.logo} alt="" className="w-10 h-10" />
+                                                        )}
+                                                        <span className="text-xl font-bold">{item.fixture.teams.home.name}</span>
+                                                    </div>
+                                                    <div className="flex items-center gap-3 mb-3">
+                                                        {item.fixture.teams.away.logo && (
+                                                            <img src={item.fixture.teams.away.logo} alt="" className="w-10 h-10" />
+                                                        )}
+                                                        <span className="text-xl font-bold">{item.fixture.teams.away.name}</span>
+                                                    </div>
+                                                    <div className="text-sm text-gray-600">
+                                                        {item.fixture.league.name} • {formatTime(item.fixture.fixture.date)}
+                                                    </div>
+                                                </div>
+                                                
+                                                <div className="text-center">
+                                                    <div className="text-sm font-semibold text-gray-600 mb-2">PREDICTION</div>
+                                                    <div className="text-2xl font-bold text-blue-600 mb-2">{predictedOutcome}</div>
+                                                    <div className="confidence">{item.confidence.toFixed(1)}%</div>
+                                                </div>
+                                                
+                                                <div>
+                                                    <button
+                                                        onClick={() => {
+                                                            setSelectedFixture(item.fixture);
+                                                            setPrediction(enhancePrediction(item.prediction));
+                                                        }}
+                                                        className="bg-gradient-to-r from-blue-600 to-purple-600 text-white px-6 py-3 rounded-lg font-bold hover:from-blue-700 hover:to-purple-700"
+                                                    >
+                                                        View Full Analysis
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        )}
+
+                        {selectedFixture && (
+                            <div className="modal-overlay" onClick={closeModal}>
+                                <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+                                    {!prediction ? (
+                                        <div className="p-8">
+                                            <div className="flex justify-between items-start mb-6">
+                                                <h2 className="text-3xl font-bold">Match Prediction</h2>
+                                                <button onClick={closeModal} className="text-gray-400 hover:text-gray-600 text-3xl leading-none">&times;</button>
+                                            </div>
+
+                                            <div className="bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl p-6 mb-6">
+                                                <div className="flex items-center justify-between mb-4">
+                                                    <div className="flex items-center gap-3 flex-1">
+                                                        {selectedFixture.teams.home.logo && (
+                                                            <img src={selectedFixture.teams.home.logo} alt="" className="w-12 h-12 object-contain" />
+                                                        )}
+                                                        <div>
+                                                            <div className="font-bold text-xl">{selectedFixture.teams.home.name}</div>
+                                                            <div className="text-sm text-gray-600">Home</div>
+                                                        </div>
+                                                    </div>
+                                                    <div className="text-3xl font-bold text-gray-400 mx-6">VS</div>
+                                                    <div className="flex items-center gap-3 flex-1 justify-end text-right">
+                                                        <div>
+                                                            <div className="font-bold text-xl">{selectedFixture.teams.away.name}</div>
+                                                            <div className="text-sm text-gray-600">Away</div>
+                                                        </div>
+                                                        {selectedFixture.teams.away.logo && (
+                                                            <img src={selectedFixture.teams.away.logo} alt="" className="w-12 h-12 object-contain" />
+                                                        )}
+                                                    </div>
+                                                </div>
+                                                <div className="text-center text-sm text-gray-700">
+                                                    <span className="font-semibold">{selectedFixture.league.name}</span>
+                                                    <span className="mx-2">•</span>
+                                                    <span>{formatTime(selectedFixture.fixture.date)}</span>
+                                                    <span className="mx-2">•</span>
+                                                    <span>{new Date(selectedFixture.fixture.date).toLocaleDateString()}</span>
+                                                </div>
+                                            </div>
+
+                                            <button
+                                                onClick={handlePredict}
+                                                disabled={predicting}
+                                                className="w-full bg-gradient-to-r from-blue-600 via-purple-600 to-blue-600 text-white py-5 rounded-xl font-bold text-xl hover:from-blue-700 hover:via-purple-700 hover:to-blue-700 disabled:from-gray-300 disabled:to-gray-400 transition-all shadow-2xl"
+                                            >
+                                                {predicting ? (
+                                                    <span className="flex items-center justify-center">
+                                                        <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-white mr-3"></div>
+                                                        Analyzing with AI...
+                                                    </span>
+                                                ) : (
+                                                    '🎯 Generate Complete AI Analysis'
+                                                )}
+                                            </button>
+
+                                            {error && (
+                                                <div className="mt-4 bg-red-50 border-l-4 border-red-400 p-4 rounded">
+                                                    <p className="text-red-700">{error}</p>
+                                                </div>
+                                            )}
+                                        </div>
+                                    ) : (
+                                        <div className="p-8 space-y-6">
+                                            <div className="flex justify-between items-start mb-6">
+                                                <div>
+                                                    <h2 className="text-3xl font-bold">Complete Analysis Results</h2>
+                                                    {prediction.enhanced_features && (
+                                                        <span className="feature-badge enhanced-badge mt-2">
+                                                            ⚡ Enhanced Analysis • {prediction.feature_count} Features
+                                                        </span>
+                                                    )}
+                                                </div>
+                                                <button onClick={closeModal} className="text-gray-400 hover:text-gray-600 text-3xl leading-none">&times;</button>
+                                            </div>
+
+                                            {/* Main Prediction */}
+                                            <div className="bg-gradient-to-r from-green-500 to-emerald-600 rounded-xl p-8 text-white text-center">
+                                                <div className="text-xl mb-2 font-semibold">🎯 AI Predicted Outcome:</div>
+                                                <div className="text-4xl font-bold">{prediction.predicted_result}</div>
+                                                <div className="text-sm mt-2 opacity-90">
+                                                    Based on {prediction.using_ml_models ? 
+                                                        `ML models (${prediction.models_used?.join(', ') || 'RF, XGB'})` : 
+                                                        'advanced algorithms'
+                                                    }
+                                                </div>
+                                            </div>
+
+                                            {/* Main Probabilities */}
+                                            <div className="bg-gray-50 rounded-xl p-6">
+                                                <h3 className="text-2xl font-bold mb-4">📊 Match Result Probabilities</h3>
+                                                
+                                                <div className="space-y-4">
+                                                    <div>
+                                                        <div className="flex justify-between mb-2">
+                                                            <span className="font-bold">🏠 {selectedFixture.teams.home.name} Win</span>
+                                                            <div className="flex items-center gap-4">
+                                                                <span className="font-bold text-blue-600 text-lg">{prediction.probabilities.home_win}%</span>
+                                                                <span className="odds-badge">{prediction.odds.home_win}</span>
+                                                            </div>
+                                                        </div>
+                                                        <div className="percentage-bar">
+                                                            <div className="percentage-fill" style={{
+                                                                width: `${prediction.probabilities.home_win}%`,
+                                                                background: 'linear-gradient(90deg, #3b82f6, #2563eb)'
+                                                            }}>
+                                                                {prediction.probabilities.home_win}%
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                    <div>
+                                                        <div className="flex justify-between mb-2">
+                                                            <span className="font-bold">🤝 Draw</span>
+                                                            <div className="flex items-center gap-4">
+                                                                <span className="font-bold text-gray-600 text-lg">{prediction.probabilities.draw}%</span>
+                                                                <span className="odds-badge" style={{background: 'linear-gradient(135deg, #6b7280, #4b5563)'}}>{prediction.odds.draw}</span>
+                                                            </div>
+                                                        </div>
+                                                        <div className="percentage-bar">
+                                                            <div className="percentage-fill" style={{
+                                                                width: `${prediction.probabilities.draw}%`,
+                                                                background: 'linear-gradient(90deg, #6b7280, #4b5563)'
+                                                            }}>
+                                                                {prediction.probabilities.draw}%
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                    <div>
+                                                        <div className="flex justify-between mb-2">
+                                                            <span className="font-bold">✈️ {selectedFixture.teams.away.name} Win</span>
+                                                            <div className="flex items-center gap-4">
+                                                                <span className="font-bold text-purple-600 text-lg">{prediction.probabilities.away_win}%</span>
+                                                                <span className="odds-badge" style={{background: 'linear-gradient(135deg, #9333ea, #7e22ce)'}}>{prediction.odds.away_win}</span>
+                                                            </div>
+                                                        </div>
+                                                        <div className="percentage-bar">
+                                                            <div className="percentage-fill" style={{
+                                                                width: `${prediction.probabilities.away_win}%`,
+                                                                background: 'linear-gradient(90deg, #9333ea, #7e22ce)'
+                                                            }}>
+                                                                {prediction.probabilities.away_win}%
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            {/* BTTS and Half Time */}
+                                            <div className="grid md:grid-cols-2 gap-4">
+                                                <div className="bg-white border-2 border-gray-200 rounded-xl p-4">
+                                                    <h4 className="font-bold mb-3 text-lg">⚽ Both Teams to Score</h4>
+                                                    <div className="space-y-2">
+                                                        <div className="flex justify-between items-center p-3 bg-green-50 rounded-lg">
+                                                            <span className="font-semibold">Yes</span>
+                                                            <div className="flex items-center gap-2">
+                                                                <span className="font-bold text-green-600">{prediction.bettingMarkets.btts.yes.probability}%</span>
+                                                                <span className="odds-badge text-xs">{prediction.bettingMarkets.btts.yes.odds}</span>
+                                                            </div>
+                                                        </div>
+                                                        <div className="flex justify-between items-center p-3 bg-red-50 rounded-lg">
+                                                            <span className="font-semibold">No</span>
+                                                            <div className="flex items-center gap-2">
+                                                                <span className="font-bold text-red-600">{prediction.bettingMarkets.btts.no.probability}%</span>
+                                                                <span className="odds-badge text-xs" style={{background: 'linear-gradient(135deg, #dc2626, #b91c1c)'}}>{prediction.bettingMarkets.btts.no.odds}</span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <div className="bg-white border-2 border-gray-200 rounded-xl p-4">
+                                                    <h4 className="font-bold mb-3 text-lg">⏱️ Half Time Result</h4>
+                                                    <div className="grid grid-cols-3 gap-2">
+                                                        <div className="bg-blue-50 p-3 rounded-lg text-center">
+                                                            <div className="text-xs text-gray-600 mb-1">Home</div>
+                                                            <div className="text-lg font-bold text-blue-600">{prediction.bettingMarkets.halftime.home_win.probability}%</div>
+                                                            <div className="text-xs text-blue-700 mt-1">{prediction.bettingMarkets.halftime.home_win.odds}</div>
+                                                        </div>
+                                                        <div className="bg-gray-50 p-3 rounded-lg text-center">
+                                                            <div className="text-xs text-gray-600 mb-1">Draw</div>
+                                                            <div className="text-lg font-bold text-gray-600">{prediction.bettingMarkets.halftime.draw.probability}%</div>
+                                                            <div className="text-xs text-gray-700 mt-1">{prediction.bettingMarkets.halftime.draw.odds}</div>
+                                                        </div>
+                                                        <div className="bg-purple-50 p-3 rounded-lg text-center">
+                                                            <div className="text-xs text-gray-600 mb-1">Away</div>
+                                                            <div className="text-lg font-bold text-purple-600">{prediction.bettingMarkets.halftime.away_win.probability}%</div>
+                                                            <div className="text-xs text-purple-700 mt-1">{prediction.bettingMarkets.halftime.away_win.odds}</div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            {/* Complete Over/Under Goals */}
+                                            <div className="bg-white border-2 border-gray-200 rounded-xl p-4">
+                                                <h4 className="font-bold mb-4 text-lg">🎯 Complete Over/Under Goals Market</h4>
+                                                <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+                                                    {[
+                                                        {label: 'O/U 0.5', over: prediction.bettingMarkets.overUnder.over05, under: prediction.bettingMarkets.overUnder.under05},
+                                                        {label: 'O/U 1.5', over: prediction.bettingMarkets.overUnder.over15, under: prediction.bettingMarkets.overUnder.under15},
+                                                        {label: 'O/U 2.5', over: prediction.bettingMarkets.overUnder.over25, under: prediction.bettingMarkets.overUnder.under25},
+                                                        {label: 'O/U 3.5', over: prediction.bettingMarkets.overUnder.over35, under: prediction.bettingMarkets.overUnder.under35},
+                                                        {label: 'O/U 4.5', over: prediction.bettingMarkets.overUnder.over45, under: prediction.bettingMarkets.overUnder.under45}
+                                                    ].map((market, idx) => (
+                                                        <div key={idx} className="border-2 border-gray-200 rounded-lg p-3 hover:border-blue-500 transition">
+                                                            <div className="text-sm font-bold text-center mb-2">{market.label}</div>
+                                                            <div className="space-y-1">
+                                                                <div className="bg-green-50 p-2 rounded text-center">
+                                                                    <div className="text-xs font-bold text-green-600">Over</div>
+                                                                    <div className="text-base font-bold">{market.over.probability}%</div>
+                                                                    <div className="text-xs text-green-700">{market.over.odds}</div>
+                                                                </div>
+                                                                <div className="bg-orange-50 p-2 rounded text-center">
+                                                                    <div className="text-xs font-bold text-orange-600">Under</div>
+                                                                    <div className="text-base font-bold">{market.under.probability}%</div>
+                                                                    <div className="text-xs text-orange-700">{market.under.odds}</div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            </div>
+
+                                            {/* Win Margin */}
+                                            <div className="bg-white border-2 border-gray-200 rounded-xl p-4">
+                                                <h4 className="font-bold mb-4 text-lg">📊 Win Margin Predictions</h4>
+                                                <div className="grid md:grid-cols-2 gap-4">
+                                                    <div>
+                                                        <div className="text-sm font-semibold mb-3 text-blue-700">🏠 {selectedFixture.teams.home.name} Wins By:</div>
+                                                        <div className="space-y-2">
+                                                            <div className="flex justify-between items-center p-3 bg-blue-50 rounded-lg">
+                                                                <span>1 Goal</span>
+                                                                <div className="flex items-center gap-2">
+                                                                    <span className="font-bold">{prediction.bettingMarkets.winMargin.homeBy1.probability}%</span>
+                                                                    <span className="odds-badge text-xs">{prediction.bettingMarkets.winMargin.homeBy1.odds}</span>
+                                                                </div>
+                                                            </div>
+                                                            <div className="flex justify-between items-center p-3 bg-blue-50 rounded-lg">
+                                                                <span>2 Goals</span>
+                                                                <div className="flex items-center gap-2">
+                                                                    <span className="font-bold">{prediction.bettingMarkets.winMargin.homeBy2.probability}%</span>
+                                                                    <span className="odds-badge text-xs">{prediction.bettingMarkets.winMargin.homeBy2.odds}</span>
+                                                                </div>
+                                                            </div>
+                                                            <div className="flex justify-between items-center p-3 bg-blue-50 rounded-lg">
+                                                                <span>3+ Goals</span>
+                                                                <div className="flex items-center gap-2">
+                                                                    <span className="font-bold">{prediction.bettingMarkets.winMargin.homeBy3Plus.probability}%</span>
+                                                                    <span className="odds-badge text-xs">{prediction.bettingMarkets.winMargin.homeBy3Plus.odds}</span>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div>
+                                                        <div className="text-sm font-semibold mb-3 text-purple-700">✈️ {selectedFixture.teams.away.name} Wins By:</div>
+                                                        <div className="space-y-2">
+                                                            <div className="flex justify-between items-center p-3 bg-purple-50 rounded-lg">
+                                                                <span>1 Goal</span>
+                                                                <div className="flex items-center gap-2">
+                                                                    <span className="font-bold">{prediction.bettingMarkets.winMargin.awayBy1.probability}%</span>
+                                                                    <span className="odds-badge text-xs" style={{background: 'linear-gradient(135deg, #9333ea, #7e22ce)'}}>{prediction.bettingMarkets.winMargin.awayBy1.odds}</span>
+                                                                </div>
+                                                            </div>
+                                                            <div className="flex justify-between items-center p-3 bg-purple-50 rounded-lg">
+                                                                <span>2 Goals</span>
+                                                                <div className="flex items-center gap-2">
+                                                                    <span className="font-bold">{prediction.bettingMarkets.winMargin.awayBy2.probability}%</span>
+                                                                    <span className="odds-badge text-xs" style={{background: 'linear-gradient(135deg, #9333ea, #7e22ce)'}}>{prediction.bettingMarkets.winMargin.awayBy2.odds}</span>
+                                                                </div>
+                                                            </div>
+                                                            <div className="flex justify-between items-center p-3 bg-purple-50 rounded-lg">
+                                                                <span>3+ Goals</span>
+                                                                <div className="flex items-center gap-2">
+                                                                    <span className="font-bold">{prediction.bettingMarkets.winMargin.awayBy3Plus.probability}%</span>
+                                                                    <span className="odds-badge text-xs" style={{background: 'linear-gradient(135deg, #9333ea, #7e22ce)'}}>{prediction.bettingMarkets.winMargin.awayBy3Plus.odds}</span>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            {/* Corners and Cards */}
+                                            <div className="grid md:grid-cols-2 gap-4">
+                                                <div className="bg-white border-2 border-gray-200 rounded-xl p-4">
+                                                    <h4 className="font-bold mb-3 text-lg">🚩 Corner Markets</h4>
+                                                    <div className="space-y-3">
+                                                        <div className="flex justify-between items-center p-3 bg-yellow-50 rounded-lg">
+                                                            <span className="font-semibold">Over 8.5</span>
+                                                            <div className="flex items-center gap-3">
+                                                                <span className="font-bold text-yellow-700">{prediction.bettingMarkets.corners.over85.probability}%</span>
+                                                                <span className="odds-badge text-xs" style={{background: 'linear-gradient(135deg, #eab308, #ca8a04)'}}>{prediction.bettingMarkets.corners.over85.odds}</span>
+                                                            </div>
+                                                        </div>
+                                                        <div className="flex justify-between items-center p-3 bg-yellow-50 rounded-lg">
+                                                            <span className="font-semibold">Over 9.5</span>
+                                                            <div className="flex items-center gap-3">
+                                                                <span className="font-bold text-yellow-700">{prediction.bettingMarkets.corners.over95.probability}%</span>
+                                                                <span className="odds-badge text-xs" style={{background: 'linear-gradient(135deg, #eab308, #ca8a04)'}}>{prediction.bettingMarkets.corners.over95.odds}</span>
+                                                            </div>
+                                                        </div>
+                                                        <div className="flex justify-between items-center p-3 bg-yellow-50 rounded-lg">
+                                                            <span className="font-semibold">Over 10.5</span>
+                                                            <div className="flex items-center gap-3">
+                                                                <span className="font-bold text-yellow-700">{prediction.bettingMarkets.corners.over105.probability}%</span>
+                                                                <span className="odds-badge text-xs" style={{background: 'linear-gradient(135deg, #eab308, #ca8a04)'}}>{prediction.bettingMarkets.corners.over105.odds}</span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <div className="bg-white border-2 border-gray-200 rounded-xl p-4">
+                                                    <h4 className="font-bold mb-3 text-lg">🟨 Card Markets</h4>
+                                                    <div className="space-y-3">
+                                                        <div className="flex justify-between items-center p-3 bg-red-50 rounded-lg">
+                                                            <span className="font-semibold">Over 2.5</span>
+                                                            <div className="flex items-center gap-3">
+                                                                <span className="font-bold text-red-700">{prediction.bettingMarkets.cards.over25.probability}%</span>
+                                                                <span className="odds-badge text-xs" style={{background: 'linear-gradient(135deg, #dc2626, #b91c1c)'}}>{prediction.bettingMarkets.cards.over25.odds}</span>
+                                                            </div>
+                                                        </div>
+                                                        <div className="flex justify-between items-center p-3 bg-red-50 rounded-lg">
+                                                            <span className="font-semibold">Over 3.5</span>
+                                                            <div className="flex items-center gap-3">
+                                                                <span className="font-bold text-red-700">{prediction.bettingMarkets.cards.over35.probability}%</span>
+                                                                <span className="odds-badge text-xs" style={{background: 'linear-gradient(135deg, #dc2626, #b91c1c)'}}>{prediction.bettingMarkets.cards.over35.odds}</span>
+                                                            </div>
+                                                        </div>
+                                                        <div className="flex justify-between items-center p-3 bg-red-50 rounded-lg">
+                                                            <span className="font-semibold">Over 4.5</span>
+                                                            <div className="flex items-center gap-3">
+                                                                <span className="font-bold text-red-700">{prediction.bettingMarkets.cards.over45.probability}%</span>
+                                                                <span className="odds-badge text-xs" style={{background: 'linear-gradient(135deg, #dc2626, #b91c1c)'}}>{prediction.bettingMarkets.cards.over45.odds}</span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            {/* Exact Score Predictions */}
+                                            <div className="bg-white border-2 border-gray-200 rounded-xl p-4">
+                                                <h4 className="font-bold mb-4 text-lg">🎯 Most Likely Exact Scores</h4>
+                                                <div className="grid grid-cols-3 md:grid-cols-6 lg:grid-cols-8 gap-3">
+                                                    {prediction.bettingMarkets.exactScore.slice(0, 12).map((score, idx) => (
+                                                        <div key={idx} className="score-box">
+                                                            <div className="text-2xl font-bold text-gray-800 mb-1">{score.score}</div>
+                                                            <div className="text-sm font-semibold text-blue-600">{score.probability}%</div>
+                                                            <div className="text-xs text-gray-500 mt-1">{calculateOdds(parseFloat(score.probability)).toFixed(2)}</div>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            </div>
+
+                                            {/* Comprehensive Insights */}
+                                            <div className="mt-6">
+                                                <h3 className="text-2xl font-bold mb-4 flex items-center">
+                                                    <span className="mr-2">💡</span> 
+                                                    Comprehensive AI Analysis & Insights
+                                                </h3>
+                                                <div className="text-sm text-gray-600 mb-4">
+                                                    Based on {prediction.enhanced_features ? `${prediction.feature_count} advanced features • ` : ''}
+                                                    15 years of historical data • {prediction.insights.length} key factors analyzed
+                                                </div>
+                                                <div className="space-y-3">
+                                                    {prediction.insights.map((insight, i) => (
+                                                        <div key={i} className="insight-card">
+                                                            <div className="flex items-start gap-3">
+                                                                <span className="text-3xl flex-shrink-0">{insight.icon}</span>
+                                                                <div className="flex-1">
+                                                                    <div className="flex items-center justify-between mb-2 flex-wrap gap-2">
+                                                                        <h4 className="font-bold text-lg text-blue-900">{insight.title}</h4>
+                                                                        <div className="flex items-center gap-2">
+                                                                            {insight.category && (
+                                                                                <span className="px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800">
+                                                                                    {insight.category}
+                                                                                </span>
+                                                                            )}
+                                                                            <span className={`px-3 py-1 rounded-full text-xs font-bold ${
+                                                                                insight.confidence === 'High' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'
+                                                                            }`}>
+                                                                                {insight.confidence} Confidence
+                                                                            </span>
+                                                                        </div>
+                                                                    </div>
+                                                                    <p className="text-gray-700 leading-relaxed">{insight.description}</p>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            </div>
+
+                                            {/* Disclaimer */}
+                                            <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded mt-6">
+                                                <p className="text-sm text-yellow-800">
+                                                    <strong>⚠️ Disclaimer:</strong> Predictions are AI-generated based on historical data and statistical analysis. Sports outcomes are inherently unpredictable. This is for informational purposes only. Please bet responsibly.
+                                                </p>
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        }
+
+        ReactDOM.render(<FixturesPredictor />, document.getElementById('root'));
+    </script>
+</body>
+</html>

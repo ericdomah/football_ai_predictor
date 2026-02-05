@@ -1,0 +1,99 @@
+team_id,team_name,country,league_id,league_name
+33,Manchester United,,39,Premier League
+34,Newcastle,,39,Premier League
+35,Bournemouth,,39,Premier League
+36,Fulham,,39,Premier League
+39,Wolves,,39,Premier League
+40,Liverpool,,39,Premier League
+41,Southampton,,39,Premier League
+42,Arsenal,,39,Premier League
+45,Everton,,39,Premier League
+46,Leicester,,39,Premier League
+47,Tottenham,,39,Premier League
+48,West Ham,,39,Premier League
+49,Chelsea,,39,Premier League
+50,Manchester City,,39,Premier League
+51,Brighton,,39,Premier League
+52,Crystal Palace,,39,Premier League
+55,Brentford,,39,Premier League
+57,Ipswich,,39,Premier League
+65,Nottingham Forest,,39,Premier League
+66,Aston Villa,,39,Premier League
+529,Barcelona,,140,La Liga
+530,Atletico Madrid,,140,La Liga
+531,Athletic Club,,140,La Liga
+532,Valencia,,140,La Liga
+533,Villarreal,,140,La Liga
+534,Las Palmas,,140,La Liga
+536,Sevilla,,140,La Liga
+537,Leganes,,140,La Liga
+538,Celta Vigo,,140,La Liga
+540,Espanyol,,140,La Liga
+541,Real Madrid,,140,La Liga
+542,Alaves,,140,La Liga
+543,Real Betis,,140,La Liga
+546,Getafe,,140,La Liga
+547,Girona,,140,La Liga
+548,Real Sociedad,,140,La Liga
+720,Valladolid,,140,La Liga
+727,Osasuna,,140,La Liga
+728,Rayo Vallecano,,140,La Liga
+798,Mallorca,,140,La Liga
+487,Lazio,,135,Serie A
+489,AC Milan,,135,Serie A
+490,Cagliari,,135,Serie A
+492,Napoli,,135,Serie A
+494,Udinese,,135,Serie A
+495,Genoa,,135,Serie A
+496,Juventus,,135,Serie A
+497,AS Roma,,135,Serie A
+499,Atalanta,,135,Serie A
+500,Bologna,,135,Serie A
+502,Fiorentina,,135,Serie A
+503,Torino,,135,Serie A
+504,Verona,,135,Serie A
+505,Inter,,135,Serie A
+511,Empoli,,135,Serie A
+517,Venezia,,135,Serie A
+523,Parma,,135,Serie A
+867,Lecce,,135,Serie A
+895,Como,,135,Serie A
+1579,Monza,,135,Serie A
+157,Bayern München,,78,Bundesliga
+160,SC Freiburg,,78,Bundesliga
+161,VfL Wolfsburg,,78,Bundesliga
+162,Werder Bremen,,78,Bundesliga
+163,Borussia Mönchengladbach,,78,Bundesliga
+164,FSV Mainz 05,,78,Bundesliga
+165,Borussia Dortmund,,78,Bundesliga
+167,1899 Hoffenheim,,78,Bundesliga
+168,Bayer Leverkusen,,78,Bundesliga
+169,Eintracht Frankfurt,,78,Bundesliga
+170,FC Augsburg,,78,Bundesliga
+172,VfB Stuttgart,,78,Bundesliga
+173,RB Leipzig,,78,Bundesliga
+176,VfL Bochum,,78,Bundesliga
+180,1. FC Heidenheim,,78,Bundesliga
+182,Union Berlin,,78,Bundesliga
+186,FC St. Pauli,,78,Bundesliga
+191,Holstein Kiel,,78,Bundesliga
+1660,SV Elversberg,,78,Bundesliga
+77,Angers,,61,Ligue 1
+79,Lille,,61,Ligue 1
+80,Lyon,,61,Ligue 1
+81,Marseille,,61,Ligue 1
+82,Montpellier,,61,Ligue 1
+83,Nantes,,61,Ligue 1
+84,Nice,,61,Ligue 1
+85,Paris Saint Germain,,61,Ligue 1
+91,Monaco,,61,Ligue 1
+93,Reims,,61,Ligue 1
+94,Rennes,,61,Ligue 1
+95,Strasbourg,,61,Ligue 1
+96,Toulouse,,61,Ligue 1
+106,Stade Brestois 29,,61,Ligue 1
+108,Auxerre,,61,Ligue 1
+111,Le Havre,,61,Ligue 1
+112,Metz,,61,Ligue 1
+116,Lens,,61,Ligue 1
+1063,Saint Etienne,,61,Ligue 1

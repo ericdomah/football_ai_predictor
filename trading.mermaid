@@ -1,0 +1,134 @@
+graph TB
+    subgraph "Data Sources"
+        API1[Binance API<br/>WebSocket]
+        API2[Kraken API<br/>WebSocket]
+        API3[CoinGecko API<br/>REST]
+        API4[Alpha Vantage<br/>Forex Data]
+        API5[News APIs<br/>Sentiment Data]
+    end
+
+    subgraph "Data Ingestion Layer"
+        WS[WebSocket Handler<br/>Real-time Streams]
+        REST[REST API Client<br/>Periodic Polling]
+        DQ[Data Queue<br/>Redis/RabbitMQ]
+    end
+
+    subgraph "Data Processing Layer"
+        DP[Data Preprocessor<br/>Cleaning & Normalization]
+        FE[Feature Engineering<br/>Technical Indicators]
+        CACHE[Redis Cache<br/>Hot Data Storage]
+        TSDB[(TimescaleDB<br/>Historical Data)]
+    end
+
+    subgraph "AI/ML Engine"
+        MODEL1[LSTM Model<br/>Price Prediction]
+        MODEL2[Transformer Model<br/>Pattern Recognition]
+        MODEL3[RL Agent<br/>Trading Strategy]
+        MODEL4[Sentiment Analysis<br/>NLP Model]
+        TRAIN[Model Training<br/>Pipeline]
+        INFER[Inference Engine<br/>Real-time Predictions]
+    end
+
+    subgraph "Analysis Engine"
+        TA[Technical Analysis<br/>Indicators & Signals]
+        SA[Statistical Analysis<br/>Volatility & Trends]
+        RA[Risk Analysis<br/>Portfolio Risk]
+        BA[Backtesting Engine<br/>Strategy Validation]
+    end
+
+    subgraph "Trading Bot"
+        SG[Signal Generator<br/>Buy/Sell Signals]
+        RM[Risk Manager<br/>Position Sizing]
+        OE[Order Executor<br/>Trade Execution]
+        PM[Portfolio Manager<br/>Balance Tracking]
+    end
+
+    subgraph "Backend API"
+        FAST[FastAPI Server<br/>REST & WebSocket]
+        AUTH[Authentication<br/>JWT/OAuth]
+        RATE[Rate Limiter<br/>API Protection]
+    end
+
+    subgraph "Frontend Dashboard"
+        UI[React Dashboard<br/>Web Interface]
+        CHART[TradingView Charts<br/>Real-time Visualization]
+        ALERT[Alert System<br/>Notifications]
+        CONTROL[Bot Control Panel<br/>Start/Stop/Config]
+    end
+
+    subgraph "Monitoring & Logging"
+        LOG[Logging System<br/>ELK Stack]
+        MONITOR[Monitoring<br/>Prometheus/Grafana]
+        ALERT2[Alert Manager<br/>System Health]
+    end
+
+    subgraph "Storage Layer"
+        DB[(PostgreSQL<br/>User & Config Data)]
+        S3[Object Storage<br/>Model Artifacts]
+    end
+
+    %% Data Flow
+    API1 & API2 --> WS
+    API3 & API4 & API5 --> REST
+    WS & REST --> DQ
+    DQ --> DP
+    DP --> FE
+    FE --> CACHE
+    FE --> TSDB
+    
+    CACHE --> INFER
+    TSDB --> TRAIN
+    TRAIN --> MODEL1 & MODEL2 & MODEL3 & MODEL4
+    MODEL1 & MODEL2 & MODEL3 & MODEL4 --> INFER
+    
+    CACHE --> TA & SA & RA
+    TSDB --> BA
+    
+    INFER --> SG
+    TA & SA --> SG
+    SG --> RM
+    RM --> OE
+    OE --> PM
+    
+    PM --> API1
+    OE --> API2
+    
+    CACHE --> FAST
+    INFER --> FAST
+    SG --> FAST
+    PM --> FAST
+    TA & SA & RA --> FAST
+    
+    FAST --> UI
+    UI --> CHART
+    UI --> ALERT
+    UI --> CONTROL
+    
+    CONTROL --> SG
+    CONTROL --> RM
+    
+    FAST --> LOG
+    FAST --> MONITOR
+    MONITOR --> ALERT2
+    
+    AUTH --> FAST
+    RATE --> FAST
+    
+    DB --> FAST
+    S3 --> TRAIN
+    TRAIN --> S3
+
+    style API1 fill:#e1f5ff
+    style API2 fill:#e1f5ff
+    style API3 fill:#e1f5ff
+    style API4 fill:#e1f5ff
+    style API5 fill:#e1f5ff
+    style MODEL1 fill:#fff3e0
+    style MODEL2 fill:#fff3e0
+    style MODEL3 fill:#fff3e0
+    style MODEL4 fill:#fff3e0
+    style SG fill:#e8f5e9
+    style RM fill:#e8f5e9
+    style OE fill:#e8f5e9
+    style UI fill:#f3e5f5
+    style CHART fill:#f3e5f5

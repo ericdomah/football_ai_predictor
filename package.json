@@ -1,0 +1,18 @@
+{
+  "name": "sports-predictor-backend",
+  "version": "1.0.0",
+  "description": "Backend proxy for API-Football requests",
+  "main": "backend-server.js",
+  "scripts": {
+    "start": "node backend-server.js",
+    "dev": "nodemon backend-server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5",
+    "node-fetch": "^2.6.7"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  }
+}
